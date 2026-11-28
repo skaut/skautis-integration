@@ -129,8 +129,8 @@ final class WP_Login_Logout {
 
 		$return_url = remove_query_arg( 'loggedout', urldecode( $return_url ) );
 
-		// Never return back to the login screen. is_login() also recognizes login screens moved to a custom URL.
-		if ( ( $is_current_url && is_login() ) || false !== strpos( $return_url, 'wp-login.php' ) ) {
+		// Never return back to the login screen. is_login() (WordPress 6.1+) also recognizes login screens moved to a custom URL.
+		if ( ( $is_current_url && function_exists( 'is_login' ) && is_login() ) || false !== strpos( $return_url, 'wp-login.php' ) ) {
 			$return_url = admin_url();
 		}
 
