@@ -20,6 +20,11 @@ use Skautis_Integration\Utils\Helpers;
 final class Login_Form {
 
 	/**
+	 * The script that moves the SkautIS login card below the login form.
+	 */
+	const MOVE_SCRIPT = '(function(){var card=document.getElementById("skautis-login-card"),form=document.getElementById("loginform");if(card&&form){form.insertAdjacentElement("afterend",card);}})();';
+
+	/**
 	 * A link to the WP_Login_Logout service instance.
 	 *
 	 * @var WP_Login_Logout
@@ -101,13 +106,12 @@ final class Login_Form {
 	 * @return void
 	 */
 	public static function print_move_script() {
-		$script = '(function(){var card=document.getElementById("skautis-login-card"),form=document.getElementById("loginform");if(card&&form){form.insertAdjacentElement("afterend",card);}})();';
 		// wp_print_inline_script_tag() exists since WordPress 5.7.
 		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $script );
+			wp_print_inline_script_tag( self::MOVE_SCRIPT );
 		} else {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A constant script.
-			echo '<script>' . $script . '</script>';
+			echo '<script>' . self::MOVE_SCRIPT . '</script>';
 		}
 	}
 }
