@@ -21,6 +21,7 @@ use Skautis_Integration\Frontend\Login_Form;
 use Skautis_Integration\Admin\Admin;
 use Skautis_Integration\Admin\Settings;
 use Skautis_Integration\Admin\Users;
+use Skautis_Integration\Admin\Upgrade_Notice;
 use Skautis_Integration\Modules\Modules_Manager;
 use Skautis_Integration\Modules\Register\Register;
 use Skautis_Integration\Modules\Shortcodes\Shortcodes;
@@ -408,6 +409,7 @@ class Services {
 			self::get_admin_users();
 			self::get_rules_manager();
 			self::get_users_management();
+			new Upgrade_Notice();
 			self::$admin = new Admin(
 				self::get_wp_login_logout(),
 				self::get_skautis_gateway()
