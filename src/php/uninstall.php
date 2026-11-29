@@ -39,4 +39,7 @@ delete_option( 'skautis-integration_modules_visibility_includeChildren' );
 // defined in src/migrations/class-autosave-meta-cleanup.php.
 delete_option( 'skautis_integration_autosave_meta_cleaned' );
 
+// defined in src/admin/class-upgrade-notice.php.
+delete_metadata( 'user', 0, 'skautis-integration_upgrade_2_notice_dismissed', '', true );
+
 flush_rewrite_rules();
