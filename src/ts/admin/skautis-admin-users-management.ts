@@ -43,60 +43,64 @@ function updateQueryStringInUrl(
 
 (($): void => {
 	const $dataTable = $('.skautis-user-management-table').DataTable({
-		initComplete: () => {
-			const searchString = getQueryStringFromUrl(
-				'skautisSearchUsers',
-				window.location.href
-			);
-
-			if ($dataTable.data().length >= 500) {
-				const $input = $('.dt-search input').off(),
-					$searchButton = $('<button>')
-						.text($dataTable.i18n('search', 'Search'))
-						.addClass('button button-secondary')
-						.on('click', () => {
-							const withNonce = updateQueryStringInUrl(
-								skautisIntegrationAdminUsersManagementLocalize.searchNonceName,
-								skautisIntegrationAdminUsersManagementLocalize.searchNonceValue,
-								window.location.href
-							);
-							window.location.href = updateQueryStringInUrl(
-								'skautisSearchUsers',
-								$input.val() as string,
-								withNonce
-							);
-						});
-				$input.on('keyup', (e) => {
-					e.preventDefault();
-					if (e.key === 'Enter') {
-						$searchButton.trigger('click');
-					}
-				});
-				$('.dt-search').append($searchButton);
-			}
-
-			if (searchString) {
-				const $clearButton = $('<button>')
-					.text(skautisIntegrationAdminUsersManagementLocalize.cancel)
-					.addClass('button button-secondary')
-					.on('click', () => {
-						$('.dt-search input').val('');
-						window.location.href = updateQueryStringInUrl(
-							'skautisSearchUsers',
-							'',
-							window.location.href
-						);
-					});
-				$('.dt-search').append($clearButton);
-
-				$('.dt-search input').val(searchString);
-			}
-		},
 		language: {
 			ajax: `${
 				skautisIntegrationAdminUsersManagementLocalize.datatablesFilesUrl
 			}/cs.json`,
 			search: 'Hledat',
+		},
+		on: {
+			init: () => {
+				const searchString = getQueryStringFromUrl(
+					'skautisSearchUsers',
+					window.location.href
+				);
+
+				if ($dataTable.data().length >= 500) {
+					const $input = $('.dt-search input').off(),
+						$searchButton = $('<button>')
+							.text($dataTable.i18n('search', 'Search'))
+							.addClass('button button-secondary')
+							.on('click', () => {
+								const withNonce = updateQueryStringInUrl(
+									skautisIntegrationAdminUsersManagementLocalize.searchNonceName,
+									skautisIntegrationAdminUsersManagementLocalize.searchNonceValue,
+									window.location.href
+								);
+								window.location.href = updateQueryStringInUrl(
+									'skautisSearchUsers',
+									$input.val() as string,
+									withNonce
+								);
+							});
+					$input.on('keyup', (e) => {
+						e.preventDefault();
+						if (e.key === 'Enter') {
+							$searchButton.trigger('click');
+						}
+					});
+					$('.dt-search').append($searchButton);
+				}
+
+				if (searchString) {
+					const $clearButton = $('<button>')
+						.text(
+							skautisIntegrationAdminUsersManagementLocalize.cancel
+						)
+						.addClass('button button-secondary')
+						.on('click', () => {
+							$('.dt-search input').val('');
+							window.location.href = updateQueryStringInUrl(
+								'skautisSearchUsers',
+								'',
+								window.location.href
+							);
+						});
+					$('.dt-search').append($clearButton);
+
+					$('.dt-search input').val(searchString);
+				}
+			},
 		},
 		pageLength: 25,
 		stateSave: true,
