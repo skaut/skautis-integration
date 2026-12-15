@@ -48,7 +48,7 @@
     "phpmd/phpmd": "^3.0",
     "phpcompatibility/phpcompatibility-wp": "^2.1",
     "wp-coding-standards/wpcs": "^3.0",
-    "humbug/php-scoper": "^0.18.20",
+    "humbug/php-scoper": "^0.19.0",
     "skaut/wordpress-stubs": "^2.16.0",
     "phpstan/phpstan": "^2.0",
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
