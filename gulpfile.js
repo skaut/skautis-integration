@@ -6,6 +6,7 @@ import shell from 'gulp-shell';
 import terser from 'gulp-terser';
 import ts from 'gulp-typescript';
 import { browserslistToTargets, transform } from 'lightningcss';
+import { rmSync } from 'node:fs';
 import { Transform } from 'node:stream';
 
 const cssTargets = browserslistToTargets(browserslist());
@@ -112,16 +113,22 @@ gulp.task(
 
 gulp.task(
 	'build:deps:composer:scoper',
-	gulp.series(shell.task('vendor/bin/php-scoper add-prefix --force'), () =>
-		gulp
-			.src(['dist/vendor/scoper-autoload.php'])
-			.pipe(
-				replace(
-					"$GLOBALS['__composer_autoload_files']",
-					"$GLOBALS['__composer_autoload_files_Skautis_Integration_Vendor']"
+	gulp.series(
+		// PHP-Scoper keeps the input paths relative to the project root (so vendor/… ends up in dist/scoper/vendor/…) and --force wipes its whole output dir, so it can't write to dist/ directly.
+		shell.task('vendor/bin/php-scoper scope --force'),
+		() =>
+			gulp
+				.src(['dist/scoper/vendor/**'], { encoding: false })
+				.pipe(
+					replace(
+						"$GLOBALS['__composer_autoload_files']",
+						"$GLOBALS['__composer_autoload_files_Skautis_Integration_Vendor']"
+					)
 				)
-			)
-			.pipe(gulp.dest('dist/vendor/'))
+				.pipe(gulp.dest('dist/vendor/')),
+		async () => {
+			rmSync('dist/scoper', { force: true, recursive: true });
+		}
 	)
 );
 

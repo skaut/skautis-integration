@@ -43,7 +43,7 @@ function dependency_finder() { // phpcs:ignore WordPress.NamingConventions.Prefi
 
 return array(
 	'prefix'                  => 'Skautis_Integration\\Vendor',
-	'output-dir'              => 'dist/vendor',
+	'output-dir'              => 'dist/scoper',
 	'expose-global-constants' => true,
 	'expose-global-classes'   => false,
 	'expose-global-functions' => false,
