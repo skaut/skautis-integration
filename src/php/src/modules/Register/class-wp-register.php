@@ -73,21 +73,105 @@ final class WP_Register {
 		);
 
 		add_filter( 'sanitize_user', array( self::class, 'sanitize_username' ), 10, 3 );
-		$user_id = register_new_user( $user_login, $user_email );
+		$user_id = self::create_user( $user_login, $user_email );
 		remove_filter( 'sanitize_user', array( self::class, 'sanitize_username' ), 10 );
 
 		add_action( 'register_new_user', 'wp_send_new_user_notifications' );
 
-		if ( $user_id instanceof \WP_Error ) {
-			if ( isset( $user_id->errors['username_exists'] ) || isset( $user_id->errors['email_exists'] ) ) {
+		if ( is_array( $user_id ) ) {
+			if ( in_array( $user_id['code'], array( 'username_exists', 'email_exists', 'existing_user_login', 'existing_user_email' ), true ) ) {
 				/* translators: The user's e-mail address */
 				wp_die( sprintf( esc_html__( 'Vás email %s je již na webu registrován, ale není propojen se skautIS účtem.', 'skautis-integration' ), esc_html( $user_email ) ), esc_html__( 'Chyba při registraci', 'skautis-integration' ) );
 			}
 				/* translators: The error message */
-			wp_die( sprintf( esc_html__( 'Při registraci nastala neočekávaná chyba: %s', 'skautis-integration' ), esc_html( $user_id->get_error_message() ) ), esc_html__( 'Chyba při registraci', 'skautis-integration' ) );
+			wp_die( sprintf( esc_html__( 'Při registraci nastala neočekávaná chyba: %s', 'skautis-integration' ), esc_html( $user_id['message'] ) ), esc_html__( 'Chyba při registraci', 'skautis-integration' ) );
 		}
 
 		return $user_id;
+	}
+
+	/**
+	 * Creates a new WordPress user.
+	 *
+	 * This is a replacement for register_new_user(), which is meant for the public registration form: it requires an e-mail address, and it runs the `register_post` and `registration_errors` hooks, which anti-spam and security plugins use to block registrations without their form token.
+	 *
+	 * @param string $user_login The WordPress username to use for the new user.
+	 * @param string $user_email The new user's e-mail address, may be empty.
+	 *
+	 * @return int|array{code: string, message: string} The ID of the new user or the error code and message.
+	 */
+	private static function create_user( string $user_login, string $user_email ) {
+		$sanitized_user_login = sanitize_user( $user_login );
+		if ( '' === $sanitized_user_login || ! validate_username( $user_login ) ) {
+			return array(
+				'code'    => 'invalid_username',
+				'message' => __( 'Uživatelské jméno ze skautISu není platné uživatelské jméno ve WordPressu.', 'skautis-integration' ),
+			);
+		}
+		if ( false !== username_exists( $sanitized_user_login ) ) {
+			return array(
+				'code'    => 'username_exists',
+				'message' => __( 'Uživatelské jméno je již na webu registrováno.', 'skautis-integration' ),
+			);
+		}
+		if ( '' !== $user_email ) {
+			if ( false === is_email( $user_email ) ) {
+				return array(
+					'code'    => 'invalid_email',
+					'message' => __( 'E-mailová adresa ze skautISu není platná.', 'skautis-integration' ),
+				);
+			}
+			if ( false !== email_exists( $user_email ) ) {
+				return array(
+					'code'    => 'email_exists',
+					'message' => __( 'E-mailová adresa je již na webu registrována.', 'skautis-integration' ),
+				);
+			}
+		}
+
+		$user_id = wp_create_user( $sanitized_user_login, wp_generate_password( 24 ), $user_email );
+		if ( $user_id instanceof \WP_Error ) {
+			$codes = array_keys( $user_id->errors );
+			return array(
+				'code'    => isset( $codes[0] ) ? strval( $codes[0] ) : '',
+				'message' => $user_id->get_error_message(),
+			);
+		}
+
+		update_user_meta( $user_id, 'default_password_nag', true );
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Same as register_new_user(), sends the new user notifications.
+		do_action( 'register_new_user', $user_id );
+
+		return $user_id;
+	}
+
+	/**
+	 * Returns the WordPress username for a new user.
+	 *
+	 * Users imported from an event may not have a skautIS username, in that case a unique username is made from their e-mail address or name.
+	 *
+	 * @param array{id: int, UserName: string, email: string, firstName: string, lastName: string, nickName: string} $user Information about the user.
+	 */
+	private static function get_new_username( array $user ): string {
+		if ( '' !== $user['UserName'] ) {
+			return mb_strcut( $user['UserName'], 0, 60 );
+		}
+
+		$base = '' !== $user['email'] ? $user['email'] : $user['firstName'] . ' ' . $user['lastName'];
+		$base = mb_strcut( sanitize_user( remove_accents( trim( $base ) ), true ), 0, 50 );
+		if ( '' === $base ) {
+			$base = 'skautis-' . $user['id'];
+		}
+
+		$username = $base;
+		$suffix   = 2;
+		while ( false !== username_exists( $username ) ) {
+			$username = $base . '-' . $suffix;
+			++$suffix;
+		}
+
+		return $username;
 	}
 
 	/**
@@ -160,11 +244,7 @@ final class WP_Register {
 			return true;
 		}
 
-		if ( mb_strlen( $user['UserName'] ) === 0 ) {
-			return false;
-		}
-
-		$username = mb_strcut( $user['UserName'], 0, 60 );
+		$username = self::get_new_username( $user );
 
 		$user_id = self::resolve_notifications_and_register( $username, $user['email'] );
 
