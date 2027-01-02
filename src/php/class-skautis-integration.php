@@ -28,6 +28,7 @@ class Skautis_Integration {
 
 		require __DIR__ . '/src/admin/class-admin.php';
 		require __DIR__ . '/src/admin/class-settings.php';
+		require __DIR__ . '/src/admin/class-upgrade-notice.php';
 		require __DIR__ . '/src/admin/class-users.php';
 		require __DIR__ . '/src/admin/class-users-management.php';
 
