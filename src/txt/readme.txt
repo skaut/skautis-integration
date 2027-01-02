@@ -4,7 +4,7 @@ Tags: SkautIS, login, registration, skaut
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.33
+Stable tag: 1.2.0
 License: GPLv3 or later
 License URI: https://github.com/skaut/skautis-integration/blob/master/LICENSE
 
@@ -42,6 +42,19 @@ See our [documentation](https://napoveda.skaut.cz/skautis/skautis-integration) (
 
 
 == Changelog ==
+
+= 1.2.0 =
+* Fixed content visibility rules: with more rules on one page, the result of the first rule was used for all of them, so content was hidden from users who passed the rules or shown to users who did not
+* Restricted posts and their comments are also hidden in the REST API, in comment feeds and in comment widgets
+* Fixed function rules for people with a single function and the "not in" operator of role and function rules
+* Security fixes: random SkautIS session cookie ID, safe cookie parameters, logout nonce, user actions sent by POST, escaped output
+* Fixed registering new users (blocked by security plugins, users without a username or an e-mail address) and event participants
+* Fixed the login on multisite, the plugin activation and the default login page
+* The SkautIS login is shown in its own card below the login form
+* Fixed the App ID notice showing HTML instead of a link, and the site breaking when the App ID was not set
+* Fixed the swapped connect and disconnect buttons in the user profile and the TinyMCE rules button
+* No notices about loading translations too early in WordPress 6.7+ and no deprecation notices from the SkautIS library in PHP 8.4
+* A notice in the administration announces version 2.0, which will require WordPress 7.0 and PHP 8.3
 
 = 1.1.33 =
 * Fixed the cleanup of duplicated autosave post meta running out of memory on large sites

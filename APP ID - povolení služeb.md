@@ -51,3 +51,7 @@ Verze 1.1.12
 <b>OrganizationUnit -> QualificationTypeAll</b> - Načíst seznam typů kvalifikace
 <br>
 <b>OrganizationUnit -> QualificationAll</b> - Načíst seznam kvalifikací osoby
+
+Verze 1.2.0
+<br>
+Žádné nové služby. Seznam účastníků akce nově dohledává uživatelské účty přes <b>UserManagement -> UserAll</b>, která je povolená už od verze 1.0.
